@@ -63,10 +63,24 @@ window.GIFT_TEXT = "For Munmun";
       btn=document.getElementById('enter-btn'),
       n=0, started=false, err='';
   function fail(t){ if(!err){ err=t; console.error('[garden]',t); } }
+  var gc=HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext=function(type,attrs){
+    var c=gc.call(this,type,attrs);
+    if(!c&&/webgl/.test(type)&&attrs&&attrs.powerPreference){
+      var a=Object.assign({},attrs); delete a.powerPreference; c=gc.call(this,type,a);
+    }
+    return c;
+  };
+  function glHelp(){
+    if(!m||!/WebGL/i.test(err)) return false;
+    m.textContent='Phone ka 3D (WebGL) abhi band hai. Chrome ko recent apps se hata ke dobara kholo, ya yahan tap karke reload karo.';
+    m.onclick=function(){ location.reload(); };
+    return true;
+  }
   window.addEventListener('error',function(e){
     var el=e.target;
     if(el&&el.tagName==='SCRIPT') fail('script load nahi hui: '+(el.src||'3D module / CDN import'));
-    else if(e.message) fail(e.message+' (line '+e.lineno+')');
+    else if(e.message){ fail(e.message+' (line '+e.lineno+')'); glHelp(); }
   },true);
   window.addEventListener('unhandledrejection',function(e){ fail(String((e.reason&&e.reason.message)||e.reason)); });
   function showReady(){
@@ -96,7 +110,7 @@ window.GIFT_TEXT = "For Munmun";
       clearInterval(t);
       showReady();
     } else if(++n===90){
-      if(m) m.textContent=!navigator.onLine?'Internet band hai. Connect karke reload karo.':err?'Garden load error: '+err:'Abhi load ho raha hai, thoda aur ruko…';
+      if(!glHelp()&&m) m.textContent=!navigator.onLine?'Internet band hai. Connect karke reload karo.':err?'Garden load error: '+err:'Abhi load ho raha hai, thoda aur ruko…';
     }
   }, 300);
 })();
@@ -1289,7 +1303,8 @@ pos = mix(wander(t), target, g) + curl * sin(g * PI);`},{file:"for-her.js",t0:17
 <style>
 #enter-btn::after,#explore-btn::after{display:block;content:"";position:absolute;left:0;right:auto;top:-60%;bottom:-60%;width:44%;height:auto;border-radius:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.05) 22%,rgba(255,255,255,.28) 50%,rgba(255,255,255,.05) 78%,transparent);transform:translateX(-170%) rotate(30deg);animation:glassSweep 6s cubic-bezier(.45,0,.25,1) infinite}
 @keyframes glassSweep{0%{transform:translateX(-170%) rotate(30deg)}55%,100%{transform:translateX(400%) rotate(30deg)}}
-#joy{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 68px);width:clamp(104px,29vmin,128px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;z-index:77;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;visibility:hidden;opacity:0;transition:opacity .5s,visibility .5s;border:1px solid rgba(255,255,255,.36);background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.1) 55%,rgba(255,255,255,.18));box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 1px rgba(255,255,255,.45),inset 0 -8px 18px rgba(255,255,255,.08)}
+#joy{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);width:clamp(104px,29vmin,128px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;z-index:77;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;visibility:hidden;opacity:0;transition:opacity .5s,visibility .5s;border:1px solid rgba(255,255,255,.36);background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.1) 55%,rgba(255,255,255,.18));box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 1px rgba(255,255,255,.45),inset 0 -8px 18px rgba(255,255,255,.08)}
+body.walk-ready .scroll-hint .track{display:none}
 body.walk-ready #joy{visibility:visible;opacity:1}
 body.flower-open #joy{visibility:hidden;opacity:0}
 #joy i{position:absolute;left:29%;top:29%;width:42%;height:42%;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.24));border:1px solid rgba(255,255,255,.55);box-shadow:0 4px 12px rgba(0,0,0,.26);transition:transform .28s cubic-bezier(.22,1,.36,1),filter .2s}
